@@ -41,6 +41,7 @@
 //
 // Context Bank Registers
 //
+#define ARM_SMMU_CB_SCTLR 0x0
 #define ARM_SMMU_CB_TTBR0 0x20
 #define ARM_SMMU_CB_TTBR1 0x28
 #define ARM_SMMU_CB_TCR   0x30

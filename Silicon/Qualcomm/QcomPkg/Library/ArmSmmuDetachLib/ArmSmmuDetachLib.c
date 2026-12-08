@@ -26,6 +26,9 @@ ArmSmmuDisableContextBank (IN UINT32 ContextBankIndex)
 {
   UINT32 FaultStatus;
 
+  // Clear SCTLR
+  ArmSmmuCbWrite (&SmmuDevice, ContextBankIndex, ARM_SMMU_CB_SCTLR, 0);
+
   // Clear Page Table Base Addresses
   ArmSmmuCbWrite64 (&SmmuDevice, ContextBankIndex, ARM_SMMU_CB_TTBR0, 0);
   ArmSmmuCbWrite64 (&SmmuDevice, ContextBankIndex, ARM_SMMU_CB_TTBR1, 0);
@@ -176,9 +179,6 @@ ArmSmmuDetachAll (
     // Write GR0_SMR
     ArmSmmuGr0Write (&SmmuDevice, ARM_SMMU_GR0_SMR (i), Smr);
   }
-
-  // Invalidate TLB
-  ArmInvalidateTlb ();
 
   // Go thru all Context Banks
   for (UINT32 i = 0; i < SmmuDevice.NumContextBanks; i++) {
