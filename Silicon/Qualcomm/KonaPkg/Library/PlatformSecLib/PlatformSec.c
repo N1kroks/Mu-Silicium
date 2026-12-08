@@ -7,6 +7,8 @@
 #include <Library/PlatformSecLib.h>
 #include <Library/MemoryMapHelperLib.h>
 #include <Library/ArmSmmuDetachLib.h>
+#include <Library/TakeOverEL2Lib.h>
+#include <Library/ArmLib.h>
 
 #include "PlatformRegisters.h"
 
@@ -29,6 +31,10 @@ DisableWatchDogTimer ()
 VOID
 PlatformInitialize ()
 {
+  if (ArmReadCurrentEL () == AARCH64_EL1) {
+    TakeOverEL2(0x80040000, 0x5C0000);
+  }
+
   // Disable WatchDog Timer
   DisableWatchDogTimer ();
 

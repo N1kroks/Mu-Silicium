@@ -3,6 +3,7 @@
 #include <Library/DeviceBootManagerLib.h>
 #include <Library/RfsProtectionLib.h>
 #include <Protocol/EFIScm.h>
+#include <AArch64/AArch64.h>
 
 STATIC
 VOID
@@ -118,9 +119,12 @@ VOID
 EFIAPI
 DeviceBootManagerBdsEntry ()
 {
-  // Protect Shared RFS Area
-  ProtectRfsSharedArea ();
+  // Protect RFS and Register EBS only in EL1
+  if (ArmReadCurrentEL () == AARCH64_EL1) {
+    // Protect Shared RFS Area
+    ProtectRfsSharedArea ();
 
-  // Register EBS Callback
-  RegisterEBSCallback ();
+    // Register EBS Callback
+    RegisterEBSCallback ();
+  }
 }

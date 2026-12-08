@@ -27,3 +27,5 @@
   IoLib
   MemoryMapHelperLib
   ArmSmmuDetachLib
+  TakeOverEL2Lib
+  ArmLib

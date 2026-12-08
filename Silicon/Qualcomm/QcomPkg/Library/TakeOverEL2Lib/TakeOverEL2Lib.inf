@@ -1,0 +1,26 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = TakeOverEL2Lib
+  FILE_GUID                      = DF29FFE5-3870-4195-AE40-D6801DBEAE2B
+  MODULE_TYPE                    = SEC
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = TakeOverEL2Lib
+
+[Sources.AArch64]
+  SecondaryStart.S
+
+[Sources]
+  TakeOverEL2.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  QcomPkg/QcomPkg.dec
+  SiliciumPkg/SiliciumPkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  ArmSmcLib
+  TimerLib
+
+

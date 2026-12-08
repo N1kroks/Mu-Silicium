@@ -19,6 +19,8 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemId|"QCOM  "
 
 [LibraryClasses]
+  TakeOverEL2Lib|QcomPkg/Library/TakeOverEL2Lib/TakeOverEL2Lib.inf
+
   #
   # SEC Libraries
   #
