@@ -1,0 +1,1 @@
+URL: https://github.com/tianocore/edk2/tree/6fb7c2d3accd7b7fb435f2c3beda13f5b69d8ee8/RedfishPkg/Library/JsonLib

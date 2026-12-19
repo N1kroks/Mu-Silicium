@@ -14,6 +14,7 @@
 #include <Library/PcdLib.h>
 
 #include <Protocol/SimpleFileSystem.h>
+#include <Protocol/EFISettings.h>
 
 #include <Guid/FileInfo.h>
 
@@ -25,6 +26,19 @@
 STATIC VOID *RegisteredSfsProtocol = NULL;
 
 #if ENABLE_SECUREBOOT == 1
+//
+// Setting
+//
+STATIC SETTING_ENTRY mSecureBootEnableSetting = {
+  .Key = "EnableSecureBoot",
+  .Name = "Enable SecureBoot",
+  .Category = "SECURE BOOT",
+  .Type = VALUE_TYPE_BOOLEAN,
+  .Value = {
+    .Boolean = TRUE,
+  },
+};
+
 BOOLEAN
 ReplaceSiPolicy (
   IN UINT8 *CurrentFile,
@@ -137,43 +151,52 @@ ManageSiPolicy (
   }
 
 #if ENABLE_SECUREBOOT == 1
-  UINT8 *FileContent           = NULL;
-  UINT8 *CustomFileContent     = NULL;
-  UINTN  FileContentSize       = 0;
-  UINTN  CustomFileContentSize = 0;
+  if (mSecureBootEnableSetting.Value.Boolean) {
+    UINT8 *FileContent           = NULL;
+    UINT8 *CustomFileContent     = NULL;
+    UINTN  FileContentSize       = 0;
+    UINTN  CustomFileContentSize = 0;
 
-  // Get Custom "SiPolicy.p7b" File
-  Status = GetSectionFromAnyFv (FixedPcdGetPtr (PcdSiPolicyFile), EFI_SECTION_RAW, 0, (VOID *)&CustomFileContent, &CustomFileContentSize);
-  if (EFI_ERROR (Status)) {
-    DEBUG ((EFI_D_ERROR, "%a: Failed to Get Custom \"SiPolicy.p7b\" from any FV! Status = %r\n", __FUNCTION__, Status));
-    goto cleanup;
-  }
-
-  // Get current "SiPolicy.p7b" File Content
-  GetSiPolicyContent (FsVolume, File, &FileContent, &FileContentSize);
-
-  // Check SiPolicy Hash
-  if (ReplaceSiPolicy (FileContent, FileContentSize, CustomFileContent, CustomFileContentSize)) {
-    // Write new SiPolicy Data
-    Status = FsVolume->Write (File, &CustomFileContentSize, CustomFileContent);
+    // Get Custom "SiPolicy.p7b" File
+    Status = GetSectionFromAnyFv (FixedPcdGetPtr (PcdSiPolicyFile), EFI_SECTION_RAW, 0, (VOID *)&CustomFileContent, &CustomFileContentSize);
     if (EFI_ERROR (Status)) {
-      DEBUG ((EFI_D_ERROR, "%a: Failed to Write new SiPolicy Data! Status = %r\n", __FUNCTION__, Status));
+      DEBUG ((EFI_D_ERROR, "%a: Failed to Get Custom \"SiPolicy.p7b\" from any FV! Status = %r\n", __FUNCTION__, Status));
       goto cleanup;
     }
-  }
 
-  // Close SiPolicy
-  FsVolume->Close (File);
+    // Get current "SiPolicy.p7b" File Content
+    GetSiPolicyContent (FsVolume, File, &FileContent, &FileContentSize);
 
-cleanup:
-  // Free Custom SiPolicy Content Buffer
-  if (CustomFileContent != NULL) {
-    FreePool (CustomFileContent);
-  }
+    // Check SiPolicy Hash
+    if (ReplaceSiPolicy (FileContent, FileContentSize, CustomFileContent, CustomFileContentSize)) {
+      // Write new SiPolicy Data
+      Status = FsVolume->Write (File, &CustomFileContentSize, CustomFileContent);
+      if (EFI_ERROR (Status)) {
+        DEBUG ((EFI_D_ERROR, "%a: Failed to Write new SiPolicy Data! Status = %r\n", __FUNCTION__, Status));
+        goto cleanup;
+      }
+    }
 
-  // Free SiPolicy Content Buffer
-  if (FileContent != NULL) {
-    FreePool (FileContent);
+    // Close SiPolicy
+    FsVolume->Close (File);
+
+  cleanup:
+    // Free Custom SiPolicy Content Buffer
+    if (CustomFileContent != NULL) {
+      FreePool (CustomFileContent);
+    }
+
+    // Free SiPolicy Content Buffer
+    if (FileContent != NULL) {
+      FreePool (FileContent);
+    }
+  } else {
+    // Delete "SiPolicy.p7b" File
+    Status = FsVolume->Delete (File);
+    if (EFI_ERROR (Status)) {
+      DEBUG ((EFI_D_ERROR, "%a: Failed to Delete \"SiPolicy.p7b\"! Status = %r\n", __FUNCTION__, Status));
+      return;
+    }
   }
 #else
   // Delete "SiPolicy.p7b" File
@@ -214,11 +237,18 @@ ProcessFileSystem (IN EFI_FILE_PROTOCOL *FsVolume)
   }
 
 #if ENABLE_SECUREBOOT == 1
-  // Create "SiPolicy.p7b" File
-  if (Status == EFI_NOT_FOUND) {
-    Status = FsVolume->Open (FsVolume, &SiPolicyFile, EFI_SIPOLICY_FILE_PATH, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0);
-    if (EFI_ERROR (Status)) {
-      DEBUG ((EFI_D_ERROR, "%a: Failed to Create \"SiPolicy.p7b\"! Status = %r\n", __FUNCTION__, Status));
+  if (mSecureBootEnableSetting.Value.Boolean) {
+    // Create "SiPolicy.p7b" File
+    if (Status == EFI_NOT_FOUND) {
+      Status = FsVolume->Open (FsVolume, &SiPolicyFile, EFI_SIPOLICY_FILE_PATH, EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0);
+      if (EFI_ERROR (Status)) {
+        DEBUG ((EFI_D_ERROR, "%a: Failed to Create \"SiPolicy.p7b\"! Status = %r\n", __FUNCTION__, Status));
+        return;
+      }
+    }
+  } else {
+    // Check SiPolicy Presence
+    if (Status == EFI_NOT_FOUND) {
       return;
     }
   }
@@ -301,15 +331,30 @@ FileSystemCallback (
 EFI_STATUS
 SetupSecureBoot ()
 {
-  EFI_STATUS  Status;
-  EFI_EVENT   CallbackEvent;
-
+  EFI_STATUS             Status;
+  EFI_EVENT              CallbackEvent;
 #if ENABLE_SECUREBOOT == 1
-  // Enroll Secure Boot Keys
-  Status = SetSecureBootConfig (0);
+  EFI_SETTINGS_PROTOCOL *SettingsProtocol;
+
+  Status = gBS->LocateProtocol (&gEfiSettingsProtocolGuid, NULL, (VOID *)&SettingsProtocol);
   if (EFI_ERROR (Status)) {
-    DEBUG ((EFI_D_ERROR, "%a: Failed to Enroll Secure Boot Keys!\n", __FUNCTION__));
+    DEBUG ((EFI_D_ERROR, "%a: Failed to Locate Settings Protocol!\n", __FUNCTION__));
     return Status;
+  }
+
+  Status = SettingsProtocol->GetOrCreate (&mSecureBootEnableSetting);
+  if (EFI_ERROR (Status)) {
+    DEBUG ((EFI_D_ERROR, "%a: Failed to Get or Create SecureBoot Enable Setting! Status = %r\n", __FUNCTION__, Status));
+    return Status;
+  }
+
+  if (mSecureBootEnableSetting.Value.Boolean) {
+    // Enroll Secure Boot Keys
+    Status = SetSecureBootConfig (0);
+    if (EFI_ERROR (Status)) {
+      DEBUG ((EFI_D_ERROR, "%a: Failed to Enroll Secure Boot Keys!\n", __FUNCTION__));
+      return Status;
+    }
   }
 #endif
 

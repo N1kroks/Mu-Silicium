@@ -3,6 +3,7 @@
   #
   INF MdeModulePkg/Universal/Acpi/BootGraphicsResourceTableDxe/BootGraphicsResourceTableDxe.inf
   INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
+  INF SiliciumPkg/Drivers/SettingsDxe/SettingsDxe.inf
 
   #
   # UEFI Applications

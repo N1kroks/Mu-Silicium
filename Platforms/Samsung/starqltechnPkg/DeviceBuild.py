@@ -63,7 +63,8 @@ class SettingsManager (UpdateSettingsManager, SetupSettingsManager, PrEvalSettin
             RequiredSubmodule ("Common/Mu_OEM_Sample", True),
             RequiredSubmodule ("Mu_Basecore", True),
             RequiredSubmodule ("Silicium-ACPI", True),
-            RequiredSubmodule ("Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl", True)
+            RequiredSubmodule ("Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl", True),
+            RequiredSubmodule ("Silicon/Silicium/SiliciumPkg/Library/JsonLib/jansson", True)
         ]
 
     def SetArchitectures (self, list_of_requested_architectures):

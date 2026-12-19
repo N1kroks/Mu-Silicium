@@ -1,0 +1,38 @@
+[Defines]
+  INF_VERSION                    = 0x0010005
+  BASE_NAME                      = SettingsDxe
+  FILE_GUID                      = 7CBD284F-0A3C-442D-AF84-C2CC20C273BD
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = InitSettings
+
+[Sources]
+  Settings.c
+  File.c
+  Json.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  SiliciumPkg/SiliciumPkg.dec
+
+[Protocols]
+  gEfiDiskIoProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiSettingsProtocolGuid
+
+[Guids]
+  gEfiFileInfoGuid
+
+[LibraryClasses]
+  DebugLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  MemoryAllocationLib
+  BaseLib
+  BaseMemoryLib
+  PrintLib
+  JsonLib
+
+[Depex]
+  TRUE

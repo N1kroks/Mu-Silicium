@@ -37,15 +37,18 @@
   BootGraphicsLib
   DevicePathLib
   PrintLib
+  UefiBootManagerLib
 
 [Pcd]
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut
 
 [Guids]
   gEfiEndOfDxeEventGroupGuid
+  gEfiGlobalVariableGuid
   gUsbControllerInitGuid
 
 [Protocols]
   gKeypadDeviceProtocolGuid
   gEfiGraphicsOutputProtocolGuid
   gEfiSimpleTextInputExProtocolGuid
+  gEfiSettingsProtocolGuid
