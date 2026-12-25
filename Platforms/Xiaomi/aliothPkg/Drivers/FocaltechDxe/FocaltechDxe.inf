@@ -1,0 +1,35 @@
+[Defines]
+  INF_VERSION                    = 0x0010005
+  BASE_NAME                      = FocaltechDxe
+  FILE_GUID                      = E99FA19A-4B1D-4A1B-83DD-EC4B4A3AD518
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = FocaltechInit
+
+[Sources]
+  Focaltech.c
+  Rpmh.c
+  Spi.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  QcomPkg/QcomPkg.dec
+  MsGraphicsPkg/MsGraphicsPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  BaseMemoryLib
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+
+[Protocols]
+  gQcomSPIProtocolGuid
+  gEfiCmdDbProtocolGuid
+  gEfiRpmhProtocolGuid
+  gEfiAbsolutePointerProtocolGuid
+
+[Guids]
+  gMsTouchPanelGuid
+
+[Depex]
+  TRUE

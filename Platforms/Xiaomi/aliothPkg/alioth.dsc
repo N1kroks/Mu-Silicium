@@ -93,3 +93,6 @@
   # ACPI Tables
   #
   alioth/AcpiTables.inf
+
+  aliothPkg/Drivers/SpiFixupDxe/SpiFixupDxe.inf
+  aliothPkg/Drivers/FocaltechDxe/FocaltechDxe.inf

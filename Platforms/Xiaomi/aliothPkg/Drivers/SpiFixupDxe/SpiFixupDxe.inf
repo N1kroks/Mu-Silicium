@@ -1,0 +1,25 @@
+[Defines]
+  INF_VERSION                    = 0x0010005
+  BASE_NAME                      = SpiFixupDxe
+  FILE_GUID                      = 9B46971E-653E-44CF-B6D7-63F04BDE6BC9
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = FixSpi
+
+[Sources]
+  SpiFixup.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  DebugLib
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiDalSysProtocolGuid
+
+[Depex]
+  TRUE

@@ -51,6 +51,9 @@ APRIORI DXE {
   INF Binaries/alioth/QcomPkg/Drivers/SPIDxe/SPIDxe.inf
   INF Binaries/alioth/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
 
+  INF aliothPkg/Drivers/SpiFixupDxe/SpiFixupDxe.inf
+  INF aliothPkg/Drivers/FocaltechDxe/FocaltechDxe.inf
+
 !if $(USE_CUSTOM_DISPLAY_DRIVER) == 1
   INF Binaries/alioth/QcomPkg/Drivers/DisplayDxe/DisplayDxe.inf
 !else

@@ -61,6 +61,9 @@
   INF Binaries/alioth/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
   INF Binaries/alioth/QcomPkg/Drivers/FeatureEnablerDxe/FeatureEnablerDxe.inf
 
+  INF aliothPkg/Drivers/SpiFixupDxe/SpiFixupDxe.inf
+  INF aliothPkg/Drivers/FocaltechDxe/FocaltechDxe.inf
+
 !if $(USE_CUSTOM_DISPLAY_DRIVER) == 1
 	INF Binaries/alioth/QcomPkg/Drivers/DisplayDxe/DisplayDxe.inf
 !else
